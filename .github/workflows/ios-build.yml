@@ -2,7 +2,6 @@
   push: # Depoya kod gönderildiğinde (push) iş akışını tetikler
     branches: [ main ] # Yalnızca main dalına yapılan push'larda çalışır
   workflow_dispatch: # GitHub arayüzündeki Actions sekmesinden manuel çalıştırmaya izin verir
-
 name: iOS Build # GitHub Actions panelinde görünecek iş akışının adı
 
 jobs: # Çalıştırılacak işlerin tanımlandığı bölüm
