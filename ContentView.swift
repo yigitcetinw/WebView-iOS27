@@ -2,7 +2,7 @@ import SwiftUI // SwiftUI arayüz bileşenleri için
 import WebKit  // WKWebView tarayıcı bileşeni için
 
 struct ContentView: View { // Ana ekran görünümü
-    private let targetURL = URL(string: "https://example.com")! // Açılacak site adresi (kendi URL'inle değiştir)
+    private let targetURL = URL(string: "https://haxbeysoftware.alwaysdata.net/")! // Açılacak site adresi (kendi URL'inle değiştir)
 
     var body: some View { // Ekran yerleşimi
         ZStack { // Katmanları üst üste koyar
