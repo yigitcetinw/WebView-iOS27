@@ -1,16 +1,39 @@
-name: WebView-iOS27
-options:
-  bundleIdPrefix: com.yigitcetinw
-  deploymentTarget:
-    iOS: "16.0" # Uygulamanın çalışacağı minimum iOS sürümü
-targets:
-  WebView-iOS27:
-    type: application
-    platform: iOS
-    sources: 
-      - ContentView.swift
-      - MainApp.swift
-    settings:
-      base:
-        GENERATE_INFOPLIST_FILE: YES # Info.plist dosyasını otomatik oluşturur
-        PRODUCT_BUNDLE_IDENTIFIER: com.yigitcetinw.WebView-iOS27
+name: WebView-iOS27 # Proje ve uygulama adı
+options: # Genel proje seçenekleri
+  bundleIdPrefix: com.yigitcetinw # Uygulama kimliği ön eki
+  deploymentTarget: # Desteklenen minimum işletim sistemi sürümü
+    iOS: "16.0" # Minimum iOS 16 sürümü
+  xcodeVersion: "16.0" # Hedef derleme araç sürümü
+  createIntermediateGroups: true # Klasör yapısına göre grup oluşturma ayarı
+settings: # Ortak derleme ayarları
+  base: # Temel ayarlar
+    MARKETING_VERSION: "1.0" # Uygulama sürümü (boş kalıp kurulumu engellemesin diye 1.0)
+    CURRENT_PROJECT_VERSION: "1" # Derleme numarası
+    SWIFT_VERSION: "5.0" # Swift dili sürümü
+    TARGETED_DEVICE_FAMILY: "1,2" # 1: iPhone, 2: iPad desteği
+targets: # Derlenecek hedefler
+  WebView-iOS27: # Ana iOS uygulaması hedefi
+    type: application # Çıktı tipi: iOS uygulaması
+    platform: iOS # Hedef platform
+    sources: # Kaynak dosyalar listesi
+      - path: MainApp.swift # Uygulama başlangıç dosyası
+      - path: ContentView.swift # Ana ekran ve WebView dosyası
+    info: # Info.plist ayarları
+      path: Info.plist # Info.plist dosya yolu
+      properties: # Info.plist anahtar ve değerleri
+        CFBundleDisplayName: WebView-iOS27 # Ana ekranda görünecek uygulama adı
+        CFBundleShortVersionString: $(MARKETING_VERSION) # Sürüm bilgisini (1.0) Info.plist'e yazar
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION) # Derleme numarasını (1) Info.plist'e yazar
+        UILaunchScreen: {} # Tam ekran açılış ekranı ayarı
+        UIRequiresFullScreen: false # Ekran yönelimi ve pencere davranışı ayarı
+        UISupportedInterfaceOrientations: # iPhone ekran yönelimleri
+          - UIInterfaceOrientationPortrait # Dikey mod
+          - UIInterfaceOrientationLandscapeLeft # Yatay sol mod
+          - UIInterfaceOrientationLandscapeRight # Yatay sağ mod
+        UISupportedInterfaceOrientations~ipad: # iPad ekran yönelimleri
+          - UIInterfaceOrientationPortrait # Dikey mod
+          - UIInterfaceOrientationPortraitUpsideDown # Ters dikey mod
+          - UIInterfaceOrientationLandscapeLeft # Yatay sol mod
+          - UIInterfaceOrientationLandscapeRight # Yatay sağ mod
+        NSAppTransportSecurity: # Ağ güvenlik ayarları
+          NSAllowsArbitraryLoads: true # Tüm ağ bağlantılarına izin verir
