@@ -1,42 +1,46 @@
-"on": # GitHub Actions'ta "on" kelimesinin boolean sayılmasını önlemek için tırnak içinde yazılır
-  push: # Depoya kod gönderildiğinde (push) iş akışını tetikler
-    branches: [ main ] # Yalnızca main dalına yapılan push'larda çalışır
-  workflow_dispatch: # GitHub arayüzündeki Actions sekmesinden manuel çalıştırmaya izin verir
-name: iOS Build # GitHub Actions panelinde görünecek iş akışının adı
+"on": # YAML'da "on" anahtarının boolean sayılmasını önlemek için tırnaklı yazılır
+  push: # Depoya push yapıldığında çalışır
+    branches: [ main ] # Yalnızca main dalında tetiklenir
+  workflow_dispatch: # GitHub arayüzünden manuel çalıştırmaya izin verir
 
-jobs: # Çalıştırılacak işlerin tanımlandığı bölüm
-  build: # iOS derleme işinin kimliği (ID)
-    runs-on: macos-latest # iOS derlemesi için macOS 15 sanal makinesini seçer
+name: iOS Build # GitHub Actions iş akışı adı
 
-    steps: # İşin sırayla çalıştıracağı adımlar listesi
-      - name: Checkout # Adım adı: kaynak kodu çalışma dizinine alır
-        uses: actions/checkout@v4 # Resmi GitHub checkout aksiyonunun 4. sürümü
+jobs: # Çalıştırılacak işler
+  build: # iOS derleme işi
+    runs-on: macos-15 # macOS runner ortamı (runner kuyrukta beklerse macos-latest yapabilirsin)
 
-      - name: Install XcodeGen # Adım adı: project.yml'den Xcode projesi üretmek için XcodeGen kurar
-        run: brew install xcodegen # Homebrew ile xcodegen'i yükler
+    steps: # İşin sırayla çalıştıracağı adımlar
+      - name: Checkout # Depodaki kaynak kodları çeker
+        uses: actions/checkout@v4 # Resmi checkout aksiyonu
 
-      - name: Generate Xcode Project # Adım adı: WebView-iOS27.xcodeproj dosyasını oluşturur
-        run: xcodegen generate # Bulunduğu dizindeki project.yml dosyasına göre projeyi üretir
+      - name: Clone Dear ImGui # Orijinal Dear ImGui deposunu Vendor/imgui klasörüne indirir
+        run: git clone --depth 1 https://github.com/ocornut/imgui.git Vendor/imgui # Son sürümü hızlıca klonlar
 
-      - name: Build App # Adım adı: iOS uygulamasını Release modunda derler
+      - name: Install XcodeGen # project.yml'den .xcodeproj üretmek için XcodeGen kurar
+        run: brew install xcodegen # Homebrew ile xcodegen yükler
+
+      - name: Generate Xcode Project # ImGui dosyaları dahil ImGuiStartApp.xcodeproj oluşturur
+        run: xcodegen generate # XcodeGen komutunu çalıştırır
+
+      - name: Build App # iOS uygulamasını Release modunda derler
         run: | # Çok satırlı kabuk komutu bloğu
           xcodebuild build \
-            -project WebView-iOS27.xcodeproj \
-            -scheme WebView-iOS27 \
+            -project ImGuiStartApp.xcodeproj \
+            -scheme ImGuiStartApp \
             -sdk iphoneos \
             -configuration Release \
             -derivedDataPath ./build \
             CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO # Sertifika olmadan derleme almak için imzalamayı kapatır
+            CODE_SIGNING_REQUIRED=NO # Sertifika olmadan derleme çıktısı alır
 
-      - name: Package App (.ipa) # Adım adı: derlenen .app paketini .ipa arşivine çevirir
+      - name: Package App (.ipa) # Derlenen .app dosyasını Payload içine alıp .ipa yapar
         run: | # Çok satırlı kabuk komutu bloğu
-          mkdir -p Payload # IPA yapısı için gerekli Payload klasörünü oluşturur
-          mv ./build/Build/Products/Release-iphoneos/WebView-iOS27.app Payload/ # Derlenen .app dosyasını Payload içine taşır
-          zip -r WebView-iOS27.ipa Payload # Payload klasörünü sıkıştırıp WebView-iOS27.ipa dosyasını oluşturur
+          mkdir -p Payload # IPA standart klasörü
+          mv ./build/Build/Products/Release-iphoneos/ImGuiStartApp.app Payload/ # .app dosyasını Payload içine taşır
+          zip -r ImGuiStartApp.ipa Payload # Payload'ı sıkıştırıp ImGuiStartApp.ipa üretir
 
-      - name: Upload Artifact # Adım adı: oluşan .ipa dosyasını indirilebilir çıktı olarak yükler
+      - name: Upload Artifact # Üretilen .ipa dosyasını GitHub Actions çıktısı olarak yükler
         uses: actions/upload-artifact@v4 # Resmi artifact yükleme aksiyonu
-        with: # Aksiyon giriş parametreleri
-          name: WebView-iOS27-Build # GitHub Actions çıktısında görünecek artifact adı
-          path: WebView-iOS27.ipa # Yüklenmesi gereken .ipa dosyasının yolu
+        with: # Aksiyon parametreleri
+          name: ImGuiStartApp-Build # Artifact adı
+          path: ImGuiStartApp.ipa # Yüklenecek .ipa dosyası
