@@ -1,5 +1,6 @@
 import SwiftUI // SwiftUI arayüz bileşenleri için
 import WebKit  // WKWebView tarayıcı bileşeni için
+
 struct ContentView: View { // Ana ekran görünümü
     // Kendi site adresini buraya tam olarak (örnek: https://seninsiten.com) yaz
     private let urlString = "https://haxbeysoftware.alwaysdata.net/" // Yüklenecek web adresi metni
